@@ -9,7 +9,7 @@ export default {
     if (update.callback_query && update.callback_query.data.startsWith("next_")) {
       const callbackId = update.callback_query.id;
       const tgHost = "api.telegram.org";
-      const ghHost = "https://github.com";
+      const ghHost = "api.github.com";
 
       await fetch(`https://${tgHost}/bot${env.TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, {
         method: "POST",
