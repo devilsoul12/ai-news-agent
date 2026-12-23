@@ -55,24 +55,27 @@ export default {
         ? `You are an X (Twitter) growth strategist for a beginner-friendly AI news account. Analyze these weekly post metrics:\n"${userText}"\n\nGive a crisp 3-bullet summary: 1) What worked best, 2) One bottleneck to fix, and 3) ONE specific A/B test to try on next week's posts (e.g., hook style, question vs. statement, or posting format). Keep it concise and actionable.`
         : `You are an X (Twitter) community manager for a techie yet beginner-friendly AI news account. Draft a warm, helpful, non-jargony reply to this comment on our post:\n"${userText}"\n\nRules: Must be STRICTLY under 270 characters. Output ONLY the copy-ready reply text with no quotes or extra commentary.`;
 
-      const geminiUrl = `https://${geminiHost}/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${env.GEMINI_API_KEY}`;
+              const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
+        let aiData = null;
 
-      const aiRes = await fetch(geminiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: systemPrompt }] }]
-        })
-      });
+        for (const model of models) {
+          const geminiUrl = `https://${geminiHost}/v1beta/models/${model}:generateContent?key=${env.GEMINI_API_KEY}`;
+          const aiRes = await fetch(geminiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: systemPrompt }] }]
+            })
+          });
+          aiData = await aiRes.json();
+          if (aiData?.candidates?.[0]?.content?.parts?.[0]?.text) {
+            break; // Stop as soon as one model succeeds
+          }
+        }
 
-      const aiData = await aiRes.json();
-      const replyText =
-        aiData?.candidates?.[0]?.content?.parts?.[0]?.text ||
-        "⚠️ Gemini is briefly busy—please send that message again in 10 seconds.";
-
-      await fetch(`https://${tgHost}/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        const replyText =
+          aiData?.candidates?.[0]?.content?.parts?.[0]?.text ||
+          "⚠️ Gemini is briefly busy—please send that message again in 10 seconds.";
         body: JSON.stringify({
           chat_id: chatId,
           text: replyText.trim()
