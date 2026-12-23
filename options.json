@@ -1,19 +1,19 @@
 {
   "options": [
     {
-      "main_tweet": "Cloudflare reports a staggering 3,000% spike in cyberattack response calls this December as AI-powered hacking rapidly accelerates. Autonomous tools are enabling attackers to exploit overlooked security flaws faster than ever before.",
-      "source_reply": "Read the full report on the surge in AI cyberattacks here: https://techcrunch.com/2026/12/23/cloudflare-reports-3000-jump-in-cyberattack-response-calls-in-december-as-ai-hacking-takes-off/",
-      "chosen_url": "https://techcrunch.com/2026/12/23/cloudflare-reports-3000-jump-in-cyberattack-response-calls-in-december-as-ai-hacking-takes-off/"
+      "main_tweet": "Anthropic internal AI models are now writing nearly 100 percent of the code used at the company, according to recent reports. Employees note that AI agents essentially run the show while humans try to keep up with the pace.",
+      "source_reply": "Read the full report from TechCrunch here: https://techcrunch.com/2026/12/23/inside-anthropic-ai-agents-run-the-show-and-humans-try-to-catch-up/",
+      "chosen_url": "https://techcrunch.com/2026/12/23/inside-anthropic-ai-agents-run-the-show-and-humans-try-to-catch-up/"
     },
     {
-      "main_tweet": "OpenAI just announced ChatGPT for Financial Services, powered by GPT-6.3 Astra. It brings advanced financial reasoning, deeper search capabilities, and powerful company screening tools to the industry.",
-      "source_reply": "Check out the details on the new financial capabilities: https://openai.com/index/chatgpt-financial-services-updates",
+      "main_tweet": "NVIDIA just dropped Nemotron 3.5 Super VL, a massive 120 billion parameter open model built to deliver rapid task completion and high accuracy for specialized always on AI agents.",
+      "source_reply": "Check out the NVIDIA blog announcement here: https://blogs.nvidia.com/blog/nemotron-3-5-super-vl/",
+      "chosen_url": "https://blogs.nvidia.com/blog/nemotron-3-5-super-vl/"
+    },
+    {
+      "main_tweet": "OpenAI announced ChatGPT for Financial Services powered by GPT 6.3 Astra, bringing stronger reasoning, advanced company screening, and expanded financial data tools to the platform.",
+      "source_reply": "Read more on the OpenAI news page: https://openai.com/index/chatgpt-financial-services-updates",
       "chosen_url": "https://openai.com/index/chatgpt-financial-services-updates"
-    },
-    {
-      "main_tweet": "Cognition is bringing its popular AI coding agent, Devin, to iPhone and iPad. Developers can now delegate coding tasks, review pull requests, and merge code directly from their mobile devices.",
-      "source_reply": "Read more about coding on the go with Devin: https://techcrunch.com/2026/12/22/cognition-brings-its-ai-coding-agent-devin-to-iphone-and-ipad/",
-      "chosen_url": "https://techcrunch.com/2026/12/22/cognition-brings-its-ai-coding-agent-devin-to-iphone-and-ipad/"
     }
   ],
   "current_index": 1
