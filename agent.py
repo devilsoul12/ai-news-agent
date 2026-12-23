@@ -1,3 +1,46 @@
+import time  # Add this at the very top of agent.py with your other imports
+
+
+def generate_post(articles):
+  client = genai.Client(api_key=os.environ["GEMINI_API_KEY"].strip())
+
+  prompt = f"""
+    You are an expert AI news curator for X (Twitter). Review these recent stories from verified outlets:
+    {json.dumps(articles)}
+
+    TASK:
+    1. Pick the single most impactful, verified AI news story, tool release, or trend from the list.
+    2. Write `main_tweet`: A beginner-friendly, engaging post accessible to non-tech users. Must be STRICTLY under 270 characters. Do NOT include any links in `main_tweet`.
+    3. Write `source_reply`: A short follow-up reply containing the exact source URL (remember X counts any URL as 23 characters; keep total reply under 270 characters).
+    4. Output `chosen_url`: The exact URL of the story you chose.
+
+    Output strictly valid JSON with keys: "main_tweet", "source_reply", "chosen_url".
+    """
+
+  # Tries primary model, then falls back to secondary model if busy (503)
+  models_to_try = [
+      "gemini-3.5-flash-lite",
+      "gemini-3.5-flash",
+      "gemini-3.5-flash-lite",
+  ]
+
+  for attempt, model_name in enumerate(models_to_try):
+    try:
+      response = client.models.generate_content(
+          model=model_name,
+          contents=prompt,
+          config=types.GenerateContentConfig(
+              response_mime_type="application/json",
+              temperature=0.4,
+          ),
+      )
+      return json.loads(response.text)
+    except Exception as e:
+      print(f"Attempt {attempt + 1} ({model_name}) failed: {e}")
+      if attempt < len(models_to_try) - 1:
+        time.sleep(10)  # Wait 10 seconds before retrying
+      else:
+        raise
 import json
 import os
 from bs4 import BeautifulSoup
