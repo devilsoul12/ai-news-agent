@@ -41,7 +41,7 @@ export default {
       return new Response("OK", { status: 200 });
     }
 
-    // 2. HANDLE TEXT MESSAGES: Comment Replies & Weekly Analytics
+    // 2. HANDLE TEXT MESSAGES: Human Replies & Weekly Analytics
     if (update.message && update.message.text) {
       const chatId = update.message.chat.id;
       const userText = update.message.text.trim();
@@ -52,8 +52,14 @@ export default {
 
       const isStats = userText.toLowerCase().startsWith("stats");
       const systemPrompt = isStats
-        ? `You are an X (Twitter) growth strategist for a beginner-friendly AI news account. Analyze these weekly post metrics:\n"${userText}"\n\nGive a crisp 3-bullet summary: 1) What worked best, 2) One bottleneck to fix, and 3) ONE specific A/B test to try on next week's posts.`
-        : `You are an X (Twitter) community manager for a techie yet beginner-friendly AI news account. Draft a warm, helpful, non-jargony reply to this comment on our post:\n"${userText}"\n\nRules: Must be STRICTLY under 270 characters. Output ONLY the copy-ready reply text with no quotes or extra commentary.`;
+        ? `You are an X (Twitter) growth strategist. Analyze these weekly post metrics:\n"${userText}"\n\nGive a crisp 3-bullet summary: 1) What worked best, 2) One bottleneck to fix, and 3) ONE specific A/B test to try next week. Do not use em-dashes.`
+        : `You run an AI account on X and are replying directly to someone who commented on your post:\n"${userText}"\n\nWrite a natural, polite, human reply that keeps a real conversation going.
+STRICT RULES:
+- NEVER assume they are a beginner or offer to teach/recommend beginner basics. Treat them as a sharp peer you can learn from.
+- Ask a genuine, curious question back (e.g., what tools they are testing lately, what caught their eye, or if they've found any hidden gems).
+- NEVER use em-dashes (—), en-dashes (–), double hyphens (--), hashtags, or rocket/robot emojis. Use standard commas or periods only.
+- Sound like a real person typing on their phone, not a brand or customer support bot.
+- Keep it strictly under 240 characters. Output ONLY the reply text.`;
 
       const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
       let aiData = null;
@@ -73,9 +79,11 @@ export default {
         }
       }
 
-      const replyText =
+      // Clean out any accidental em-dashes or en-dashes just in case
+      let replyText =
         aiData?.candidates?.[0]?.content?.parts?.[0]?.text ||
-        "⚠️ Gemini is briefly busy—please send that message again in 10 seconds.";
+        "Gemini is briefly busy, please send that message again in 10 seconds.";
+      replyText = replyText.replace(/[—–]/g, ", ");
 
       await fetch(`https://${tgHost}/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
         method: "POST",
