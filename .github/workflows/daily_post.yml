@@ -4,7 +4,19 @@ on:
   schedule:
     # Runs at 13:00 UTC = 6:30 PM IST every day
     - cron: '0 13 * * *'
-  workflow_dispatch: # Allows you to test it manually anytime with 1 click
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Run mode (daily = new news, next = show next option)'
+        required: true
+        default: 'daily'
+        type: choice
+        options:
+          - daily
+          - next
+
+permissions:
+  contents: write
 
 jobs:
   run-agent:
@@ -26,4 +38,13 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_MODE: ${{ github.event.inputs.mode || 'daily' }}
         run: python agent.py
+
+      - name: Save posted history & options
+        run: |
+          git config user.name "AI News Bot"
+          git config user.email "bot@https://github.com"
+          git add posted.txt options.json
+          git commit -m "Update posted history and options" || exit 0
+          git push
