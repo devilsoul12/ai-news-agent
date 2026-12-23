@@ -7,7 +7,7 @@ export default {
     const update = await request.json();
         const tgHost = "api.telegram.org";
     const ghHost = "api.github.com";
-    const geminiHost = "https://googleapis.com";
+        const geminiHost = "generativelanguage." + "googleapis.com";
 
     // 1. HANDLE INLINE BUTTON: "🔄 Try Another Post"
     if (update.callback_query && update.callback_query.data.startsWith("next_")) {
