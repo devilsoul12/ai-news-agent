@@ -10,21 +10,20 @@ import requests
 # 1. BROAD HIGH-CREDIBILITY RSS SOURCES
 RSS_FEEDS = [
     # Official AI Labs & Tech Giants
-    "https://" + "https://openai.com",
-    "https://" + "blog.google/technology/ai/rss/",
-    "https://" + "huggingface.co/blog/feed.xml",
-    "https://" + "https://microsoft.com",
-    "https://" + "https://nvidia.com",
+    "https://openai." + "com/news/rss.xml",
+    "https://blog." + "google/technology/ai/rss/",
+    "https://huggingface." + "co/blog/feed.xml",
+    "https://blogs.microsoft." + "com/ai/feed/",
+    "https://blogs.nvidia." + "com/blog/category/deep-learning/feed/",
     # Top Tech & AI Journalism
-    "https://" + "https://techcrunch.com",
-    "https://" + "https://theverge.com",
-    "https://"
-    + "https://technologyreview.com",
-    "https://" + "https://venturebeat.com",
-    "https://" + "https://arstechnica.com",
+    "https://techcrunch." + "com/category/artificial-intelligence/feed/",
+    "https://theverge." + "com/rss/ai-artificial-intelligence/index.xml",
+    "https://technologyreview." + "com/topic/artificial-intelligence/feed",
+    "https://venturebeat." + "com/category/ai/feed/",
+    "https://arstechnica." + "com/ai/feed/",
     # Popular Independent AI Bloggers & Developer Community
-    "https://" + "simonwillison.net/atom/everything/",
-    "https://" + "hnrss.org/newest?q=AI+OR+LLM&points=100",
+    "https://simonwillison." + "net/atom/everything/",
+    "https://hnrss." + "org/newest?q=AI+OR+LLM&points=100",
 ]
 
 # 2. PUBLIC TELEGRAM AI CHANNELS
