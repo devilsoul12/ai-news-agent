@@ -7,16 +7,27 @@ from google import genai
 from google.genai import types
 import requests
 
+# BROAD HIGH-CREDIBILITY SOURCES (Official Labs, Top Tech Outlets, AI Bloggers & Community)
 RSS_FEEDS = [
+    # Official AI Labs & Tech Giants
     "https://openai.com" + "/news/rss.xml",
     "https://blog.google" + "/technology/ai/rss/",
+    "https://huggingface.co" + "/blog/feed.xml",
+    "https://microsoft.com" + "/ai/feed/",
+    "https://nvidia.com" + "/blog/category/deep-learning/feed/",
+    # Top Tech & AI Journalism
     "https://techcrunch.com" + "/category/artificial-intelligence/feed/",
     "https://theverge.com" + "/rss/ai-artificial-intelligence/index.xml",
+    "https://technologyreview.com" + "/topic/artificial-intelligence/feed",
+    "https://venturebeat.com" + "/category/ai/feed/",
+    "https://arstechnica.com" + "/ai/feed/",
+    # Popular Independent AI Bloggers & Developer Community
+    "https://simonwillison.net" + "/atom/everything/",
+    "https://hnrss.org" + "/newest?q=AI+OR+LLM&points=100",
 ]
 
 POSTED_FILE = "posted.txt"
 OPTIONS_FILE = "options.json"
-
 
 def load_posted_urls():
   if not os.path.exists(POSTED_FILE):
@@ -24,26 +35,27 @@ def load_posted_urls():
   with open(POSTED_FILE, "r", encoding="utf-8") as f:
     return set(line.strip() for line in f if line.strip())
 
-
 def save_posted_url(url):
   with open(POSTED_FILE, "a", encoding="utf-8") as f:
     f.write(url.strip() + "\n")
 
-
 def fetch_latest_news(posted_urls):
   articles = []
   for url in RSS_FEEDS:
-    feed = feedparser.parse(url)
-    for entry in feed.entries[:5]:
-      link = entry.get("link", "").strip()
-      if link and link not in posted_urls:
-        articles.append({
-            "title": entry.get("title", ""),
-            "link": link,
-            "summary": entry.get("summary", "")[:500],
-        })
+    try:
+      feed = feedparser.parse(url)
+      for entry in feed.entries[:3]:
+        link = entry.get("link", "").strip()
+        if link and link not in posted_urls:
+          articles.append({
+              "source": feed.feed.get("title", url),
+              "title": entry.get("title", ""),
+              "link": link,
+              "summary": entry.get("summary", "")[:450],
+          })
+    except Exception as e:
+      print(f"Skipped feed {url}: {e}")
   return articles
-
 
 def extract_og_image_bytes(article_url):
   try:
@@ -64,30 +76,22 @@ def extract_og_image_bytes(article_url):
     print("Image fetch skipped:", e)
   return None
 
-
 def generate_top_posts(articles):
   client = genai.Client(api_key=os.environ["GEMINI_API_KEY"].strip())
 
   prompt = f"""
-    You are an expert AI news curator for X (Twitter). Review these recent, unposted stories from verified outlets:
-    {json.dumps(articles[:15])}
+    You are a sharp, human AI curator for X (Twitter). Review these recent stories gathered from official AI labs, tech journalists, independent AI bloggers, and developer communities:
+    {json.dumps(articles[:25])}
 
     TASK:
-    Pick the TOP 3 distinct, most impactful AI news stories, tool releases, or trends from the list.
-    For EACH of the 3 stories, write:
-    1. `main_tweet`: A techie yet beginner-friendly post accessible to non-tech users. Must be STRICTLY under 270 characters. Do NOT include any links in `main_tweet`.
-    2. `source_reply`: A short follow-up reply containing the exact source URL (remember X counts any URL as 23 characters; keep total reply under 270 characters).
-    3. `chosen_url`: The exact URL of that story.
+    1. Filter strictly for high-credibility, verifiable announcements, new tools, research breakthroughs, or real trends (drop unverified rumors or fluff).
+    2. Pick the TOP 3 distinct stories from different angles/sources.
+    3. For EACH of the 3 stories, write:
+       - `main_tweet`: Clear, engaging, and easy to understand without heavy jargon, written like a real human sharing a cool discovery. Must be STRICTLY under 270 characters. Do NOT include any links in `main_tweet`. NEVER use em-dashes (—), en-dashes (–), or double hyphens (--). Use normal commas or periods.
+       - `source_reply`: A short, natural follow-up reply containing the exact source URL (keep total reply under 270 characters, accounting for X counting URLs as 23 chars).
+       - `chosen_url`: The exact URL of that story.
 
     Output strictly valid JSON as a list of 3 objects under the key "options".
-    Example format:
-    {{
-      "options": [
-        {{"main_tweet": "...", "source_reply": "...", "chosen_url": "..."}},
-        {{"main_tweet": "...", "source_reply": "...", "chosen_url": "..."}},
-        {{"main_tweet": "...", "source_reply": "...", "chosen_url": "..."}}
-      ]
-    }}
     """
 
   models_to_try = [
@@ -105,14 +109,21 @@ def generate_top_posts(articles):
               temperature=0.4,
           ),
       )
-      return json.loads(response.text)["options"]
+      data = json.loads(response.text)["options"]
+      for item in data:
+        item["main_tweet"] = (
+            item["main_tweet"].replace("—", ", ").replace("–", ", ")
+        )
+        item["source_reply"] = (
+            item["source_reply"].replace("—", ", ").replace("–", ", ")
+        )
+      return data
     except Exception as e:
       print(f"Attempt {attempt + 1} ({model_name}) failed: {e}")
       if attempt < len(models_to_try) - 1:
         time.sleep(10)
       else:
         raise
-
 
 def send_option_to_telegram(options, index=0):
   token = os.environ["TELEGRAM_BOT_TOKEN"].strip()
@@ -123,7 +134,6 @@ def send_option_to_telegram(options, index=0):
   post_data = options[index]
   img_bytes = extract_og_image_bytes(post_data["chosen_url"])
 
-  # 1. Upload actual image file bytes so Telegram never rejects URLs
   if img_bytes:
     requests.post(
         f"{base_url}/sendPhoto",
@@ -134,13 +144,11 @@ def send_option_to_telegram(options, index=0):
         files={"photo": ("cover.jpg", img_bytes, "image/jpeg")},
     )
 
-  # 2. Send clean Main Tweet (1-tap copy)
   requests.post(
       f"{base_url}/sendMessage",
       data={"chat_id": chat_id, "text": post_data["main_tweet"]},
   )
 
-  # 3. Send Source Reply with Interactive "Next / More" Button
   next_index = (index + 1) % len(options)
   keyboard = {
       "inline_keyboard": [[{
@@ -158,15 +166,12 @@ def send_option_to_telegram(options, index=0):
       },
   )
 
-  # Save URL to memory so it won't repeat tomorrow
   save_posted_url(post_data["chosen_url"])
-
 
 if __name__ == "__main__":
   mode = os.environ.get("RUN_MODE", "daily")
 
   if mode == "next":
-    # Triggered when you tap "Try Another Post" in Telegram
     with open(OPTIONS_FILE, "r", encoding="utf-8") as f:
       saved = json.load(f)
     next_idx = saved.get("current_index", 0)
@@ -175,7 +180,6 @@ if __name__ == "__main__":
     with open(OPTIONS_FILE, "w", encoding="utf-8") as f:
       json.dump(saved, f, indent=2)
   else:
-    # Normal 6:30 PM IST daily run
     posted = load_posted_urls()
     news = fetch_latest_news(posted)
     if not news:
