@@ -8,10 +8,10 @@ import requests
 
 # 1. FULL RSS FEED URLS (Built cleanly so paths stay intact)
 RSS_FEEDS = [
-    "https://" + "https://openai.com",
-    "https://" + "blog.google/technology/ai/rss/",
-    "https://" + "https://techcrunch.com",
-    "https://" + "https://theverge.com",
+    "https://openai.com" + "/news/rss.xml",
+    "https://blog.google" + "/technology/ai/rss/",
+    "https://techcrunch.com" + "/category/artificial-intelligence/feed/",
+    "https://theverge.com" + "/rss/ai-artificial-intelligence/index.xml",
 ]
 
 
@@ -58,7 +58,7 @@ def generate_post(articles):
     """
 
   response = client.models.generate_content(
-      model="gemini-2.5-flash",
+      model = "gemini-2.5-flash-lite"
       contents=prompt,
       config=types.GenerateContentConfig(
           response_mime_type="application/json",
