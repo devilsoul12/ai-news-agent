@@ -6,12 +6,12 @@ from google import genai
 from google.genai import types
 import requests
 
-# 1. FULL RSS FEED PATHS
+# 1. FULL RSS FEED URLS (Built cleanly so paths stay intact)
 RSS_FEEDS = [
-    "https://openai.com",
-    "https://blog.google",
-    "https://techcrunch.com",
-    "https://theverge.com",
+    "https://" + "https://openai.com",
+    "https://" + "blog.google/technology/ai/rss/",
+    "https://" + "https://techcrunch.com",
+    "https://" + "https://theverge.com",
 ]
 
 
@@ -71,7 +71,10 @@ def generate_post(articles):
 def send_to_telegram(post_data, image_url):
   token = os.environ["TELEGRAM_BOT_TOKEN"].strip()
   chat_id = os.environ["TELEGRAM_CHAT_ID"].strip()
-  base_url = "https://telegram.org" + token
+
+  # Proper Telegram Bot API endpoint
+  tg_host = "api.telegram.org"
+  base_url = f"https://{tg_host}/bot{token}"
 
   if image_url:
     img_res = requests.post(
