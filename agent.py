@@ -1,29 +1,100 @@
-import time  # Add this at the very top of agent.py with your other imports
+import json
+import os
+import time
+from bs4 import BeautifulSoup
+import feedparser
+from google import genai
+from google.genai import types
+import requests
+
+RSS_FEEDS = [
+    "https://openai.com" + "/news/rss.xml",
+    "https://blog.google" + "/technology/ai/rss/",
+    "https://techcrunch.com" + "/category/artificial-intelligence/feed/",
+    "https://theverge.com" + "/rss/ai-artificial-intelligence/index.xml",
+]
+
+POSTED_FILE = "posted.txt"
+OPTIONS_FILE = "options.json"
 
 
-def generate_post(articles):
+def load_posted_urls():
+  if not os.path.exists(POSTED_FILE):
+    return set()
+  with open(POSTED_FILE, "r", encoding="utf-8") as f:
+    return set(line.strip() for line in f if line.strip())
+
+
+def save_posted_url(url):
+  with open(POSTED_FILE, "a", encoding="utf-8") as f:
+    f.write(url.strip() + "\n")
+
+
+def fetch_latest_news(posted_urls):
+  articles = []
+  for url in RSS_FEEDS:
+    feed = feedparser.parse(url)
+    for entry in feed.entries[:5]:
+      link = entry.get("link", "").strip()
+      if link and link not in posted_urls:
+        articles.append({
+            "title": entry.get("title", ""),
+            "link": link,
+            "summary": entry.get("summary", "")[:500],
+        })
+  return articles
+
+
+def extract_og_image_bytes(article_url):
+  try:
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+        )
+    }
+    res = requests.get(article_url, headers=headers, timeout=10)
+    soup = BeautifulSoup(res.text, "html.parser")
+    og_img = soup.find("meta", property="og:image")
+    if og_img and og_img.get("content"):
+      img_url = og_img["content"]
+      img_res = requests.get(img_url, headers=headers, timeout=10)
+      if img_res.status_code == 200 and len(img_res.content) > 1000:
+        return img_res.content
+  except Exception as e:
+    print("Image fetch skipped:", e)
+  return None
+
+
+def generate_top_posts(articles):
   client = genai.Client(api_key=os.environ["GEMINI_API_KEY"].strip())
 
   prompt = f"""
-    You are an expert AI news curator for X (Twitter). Review these recent stories from verified outlets:
-    {json.dumps(articles)}
+    You are an expert AI news curator for X (Twitter). Review these recent, unposted stories from verified outlets:
+    {json.dumps(articles[:15])}
 
     TASK:
-    1. Pick the single most impactful, verified AI news story, tool release, or trend from the list.
-    2. Write `main_tweet`: A beginner-friendly, engaging post accessible to non-tech users. Must be STRICTLY under 270 characters. Do NOT include any links in `main_tweet`.
-    3. Write `source_reply`: A short follow-up reply containing the exact source URL (remember X counts any URL as 23 characters; keep total reply under 270 characters).
-    4. Output `chosen_url`: The exact URL of the story you chose.
+    Pick the TOP 3 distinct, most impactful AI news stories, tool releases, or trends from the list.
+    For EACH of the 3 stories, write:
+    1. `main_tweet`: A techie yet beginner-friendly post accessible to non-tech users. Must be STRICTLY under 270 characters. Do NOT include any links in `main_tweet`.
+    2. `source_reply`: A short follow-up reply containing the exact source URL (remember X counts any URL as 23 characters; keep total reply under 270 characters).
+    3. `chosen_url`: The exact URL of that story.
 
-    Output strictly valid JSON with keys: "main_tweet", "source_reply", "chosen_url".
+    Output strictly valid JSON as a list of 3 objects under the key "options".
+    Example format:
+    {{
+      "options": [
+        {{"main_tweet": "...", "source_reply": "...", "chosen_url": "..."}},
+        {{"main_tweet": "...", "source_reply": "...", "chosen_url": "..."}},
+        {{"main_tweet": "...", "source_reply": "...", "chosen_url": "..."}}
+      ]
+    }}
     """
 
-  # Tries primary model, then falls back to secondary model if busy (503)
   models_to_try = [
       "gemini-3.5-flash-lite",
       "gemini-3.5-flash",
       "gemini-3.5-flash-lite",
   ]
-
   for attempt, model_name in enumerate(models_to_try):
     try:
       response = client.models.generate_content(
@@ -34,120 +105,82 @@ def generate_post(articles):
               temperature=0.4,
           ),
       )
-      return json.loads(response.text)
+      return json.loads(response.text)["options"]
     except Exception as e:
       print(f"Attempt {attempt + 1} ({model_name}) failed: {e}")
       if attempt < len(models_to_try) - 1:
-        time.sleep(10)  # Wait 10 seconds before retrying
+        time.sleep(10)
       else:
         raise
-import json
-import os
-from bs4 import BeautifulSoup
-import feedparser
-from google import genai
-from google.genai import types
-import requests
-
-# 1. FULL RSS FEED URLS (Built cleanly so paths stay intact)
-RSS_FEEDS = [
-    "https://openai.com" + "/news/rss.xml",
-    "https://blog.google" + "/technology/ai/rss/",
-    "https://techcrunch.com" + "/category/artificial-intelligence/feed/",
-    "https://theverge.com" + "/rss/ai-artificial-intelligence/index.xml",
-]
 
 
-def fetch_latest_news():
-  articles = []
-  for url in RSS_FEEDS:
-    feed = feedparser.parse(url)
-    for entry in feed.entries[:3]:
-      articles.append({
-          "title": entry.get("title", ""),
-          "link": entry.get("link", ""),
-          "summary": entry.get("summary", "")[:500],
-      })
-  return articles
-
-
-def extract_og_image(article_url):
-  try:
-    headers = {"User-Agent": "Mozilla/5.0"}
-    res = requests.get(article_url, headers=headers, timeout=10)
-    soup = BeautifulSoup(res.text, "html.parser")
-    og_img = soup.find("meta", property="og:image")
-    if og_img and og_img.get("content"):
-      return og_img["content"]
-  except Exception:
-    pass
-  return None
-
-
-def generate_post(articles):
-  client = genai.Client(api_key=os.environ["GEMINI_API_KEY"].strip())
-
-  prompt = f"""
-    You are an expert AI news curator for X (Twitter). Review these recent stories from verified outlets:
-    {json.dumps(articles)}
-
-    TASK:
-    1. Pick the single most impactful, verified AI news story, tool release, or trend from the list.
-    2. Write `main_tweet`: A beginner-friendly, engaging post accessible to non-tech users. Must be STRICTLY under 270 characters. Do NOT include any links in `main_tweet`.
-    3. Write `source_reply`: A short follow-up reply containing the exact source URL (remember X counts any URL as 23 characters; keep total reply under 270 characters).
-    4. Output `chosen_url`: The exact URL of the story you chose.
-
-    Output strictly valid JSON with keys: "main_tweet", "source_reply", "chosen_url".
-    """
-
-  response = client.models.generate_content(
-      model = "gemini-3.5-flash-lite",
-      contents=prompt,
-      config=types.GenerateContentConfig(
-          response_mime_type="application/json",
-          temperature=0.4,
-      ),
-  )
-  return json.loads(response.text)
-
-
-def send_to_telegram(post_data, image_url):
+def send_option_to_telegram(options, index=0):
   token = os.environ["TELEGRAM_BOT_TOKEN"].strip()
   chat_id = os.environ["TELEGRAM_CHAT_ID"].strip()
-
-  # Proper Telegram Bot API endpoint
   tg_host = "api.telegram.org"
   base_url = f"https://{tg_host}/bot{token}"
 
-  if image_url:
-    img_res = requests.post(
+  post_data = options[index]
+  img_bytes = extract_og_image_bytes(post_data["chosen_url"])
+
+  # 1. Upload actual image file bytes so Telegram never rejects URLs
+  if img_bytes:
+    requests.post(
         f"{base_url}/sendPhoto",
         data={
             "chat_id": chat_id,
-            "photo": image_url,
-            "caption": "📸 Official Media Preview",
+            "caption": f"📸 Option {index + 1}/{len(options)} Media",
         },
+        files={"photo": ("cover.jpg", img_bytes, "image/jpeg")},
     )
-    print("Photo response:", img_res.text)
 
-  msg1 = requests.post(
+  # 2. Send clean Main Tweet (1-tap copy)
+  requests.post(
       f"{base_url}/sendMessage",
       data={"chat_id": chat_id, "text": post_data["main_tweet"]},
   )
-  print("Main tweet response:", msg1.text)
 
-  msg2 = requests.post(
+  # 3. Send Source Reply with Interactive "Next / More" Button
+  next_index = (index + 1) % len(options)
+  keyboard = {
+      "inline_keyboard": [[{
+          "text": f"🔄 Try Another Post (Show {next_index + 1}/{len(options)})",
+          "callback_data": f"next_{next_index}",
+      }]]
+  }
+
+  requests.post(
       f"{base_url}/sendMessage",
-      data={"chat_id": chat_id, "text": post_data["source_reply"]},
+      data={
+          "chat_id": chat_id,
+          "text": post_data["source_reply"],
+          "reply_markup": json.dumps(keyboard),
+      },
   )
-  print("Source reply response:", msg2.text)
+
+  # Save URL to memory so it won't repeat tomorrow
+  save_posted_url(post_data["chosen_url"])
 
 
 if __name__ == "__main__":
-  news = fetch_latest_news()
-  print(f"Fetched {len(news)} articles.")
-  if not news:
-    raise ValueError("No articles fetched from RSS feeds.")
-  draft = generate_post(news)
-  img_url = extract_og_image(draft["chosen_url"])
-  send_to_telegram(draft, img_url)
+  mode = os.environ.get("RUN_MODE", "daily")
+
+  if mode == "next":
+    # Triggered when you tap "Try Another Post" in Telegram
+    with open(OPTIONS_FILE, "r", encoding="utf-8") as f:
+      saved = json.load(f)
+    next_idx = saved.get("current_index", 0)
+    send_option_to_telegram(saved["options"], next_idx)
+    saved["current_index"] = (next_idx + 1) % len(saved["options"])
+    with open(OPTIONS_FILE, "w", encoding="utf-8") as f:
+      json.dump(saved, f, indent=2)
+  else:
+    # Normal 6:30 PM IST daily run
+    posted = load_posted_urls()
+    news = fetch_latest_news(posted)
+    if not news:
+      raise ValueError("No new unposted articles found.")
+    options = generate_top_posts(news)
+    send_option_to_telegram(options, index=0)
+    with open(OPTIONS_FILE, "w", encoding="utf-8") as f:
+      json.dump({"options": options, "current_index": 1}, f, indent=2)
