@@ -5,8 +5,8 @@ export default {
     }
 
     const update = await request.json();
-    const tgHost = "api.telegram.org";
-    const ghHost = "https://github.com";
+        const tgHost = "api.telegram.org";
+    const ghHost = "api.github.com";
     const geminiHost = "https://googleapis.com";
 
     // 1. HANDLE INLINE BUTTON: "🔄 Try Another Post"
