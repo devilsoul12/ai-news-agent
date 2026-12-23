@@ -1,13 +1,12 @@
-import os
 import json
-import time
-import feedparser
-import requests
+import os
 from bs4 import BeautifulSoup
+import feedparser
 from google import genai
 from google.genai import types
+import requests
 
-# 1. VERIFIED RSS SOURCES (Official Labs + Top Tech Outlets)
+# 1. FULL RSS FEED PATHS
 RSS_FEEDS = [
     "https://openai.com",
     "https://blog.google",
@@ -17,35 +16,35 @@ RSS_FEEDS = [
 
 
 def fetch_latest_news():
-    articles = []
-    for url in RSS_FEEDS:
-        feed = feedparser.parse(url)
-        for entry in feed.entries[:3]:  # Top 3 latest from each feed
-            articles.append({
-                "title": entry.get("title", ""),
-                "link": entry.get("link", ""),
-                "summary": entry.get("summary", "")[:500],
-            })
-    return articles
+  articles = []
+  for url in RSS_FEEDS:
+    feed = feedparser.parse(url)
+    for entry in feed.entries[:3]:
+      articles.append({
+          "title": entry.get("title", ""),
+          "link": entry.get("link", ""),
+          "summary": entry.get("summary", "")[:500],
+      })
+  return articles
 
 
 def extract_og_image(article_url):
-    try:
-        headers = {"User-Agent": "Mozilla/5.0"}
-        res = requests.get(article_url, headers=headers, timeout=10)
-        soup = BeautifulSoup(res.text, "html.parser")
-        og_img = soup.find("meta", property="og:image")
-        if og_img and og_img.get("content"):
-            return og_img["content"]
-    except Exception:
-        pass
-    return None
+  try:
+    headers = {"User-Agent": "Mozilla/5.0"}
+    res = requests.get(article_url, headers=headers, timeout=10)
+    soup = BeautifulSoup(res.text, "html.parser")
+    og_img = soup.find("meta", property="og:image")
+    if og_img and og_img.get("content"):
+      return og_img["content"]
+  except Exception:
+    pass
+  return None
 
 
 def generate_post(articles):
-    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+  client = genai.Client(api_key=os.environ["GEMINI_API_KEY"].strip())
 
-    prompt = f"""
+  prompt = f"""
     You are an expert AI news curator for X (Twitter). Review these recent stories from verified outlets:
     {json.dumps(articles)}
 
@@ -58,48 +57,51 @@ def generate_post(articles):
     Output strictly valid JSON with keys: "main_tweet", "source_reply", "chosen_url".
     """
 
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            temperature=0.4,
-        ),
-    )
-    return json.loads(response.text)
+  response = client.models.generate_content(
+      model="gemini-2.5-flash",
+      contents=prompt,
+      config=types.GenerateContentConfig(
+          response_mime_type="application/json",
+          temperature=0.4,
+      ),
+  )
+  return json.loads(response.text)
 
 
 def send_to_telegram(post_data, image_url):
-    token = os.environ["TELEGRAM_BOT_TOKEN"]
-    chat_id = os.environ["TELEGRAM_CHAT_ID"]
-    base_url = f"https://telegram.org{token}"
+  token = os.environ["TELEGRAM_BOT_TOKEN"].strip()
+  chat_id = os.environ["TELEGRAM_CHAT_ID"].strip()
+  base_url = "https://telegram.org" + token
 
-    # Send Official Image if available
-    if image_url:
-        requests.post(
-            f"{base_url}/sendPhoto",
-            data={
-                "chat_id": chat_id,
-                "photo": image_url,
-                "caption": "📸 Official Media Preview",
-            },
-        )
-
-    # Send Main Post (Clean for 1-tap copy)
-    requests.post(
-        f"{base_url}/sendMessage",
-        data={"chat_id": chat_id, "text": post_data["main_tweet"]},
+  if image_url:
+    img_res = requests.post(
+        f"{base_url}/sendPhoto",
+        data={
+            "chat_id": chat_id,
+            "photo": image_url,
+            "caption": "📸 Official Media Preview",
+        },
     )
+    print("Photo response:", img_res.text)
 
-    # Send Source Reply (Clean for 1-tap copy)
-    requests.post(
-        f"{base_url}/sendMessage",
-        data={"chat_id": chat_id, "text": post_data["source_reply"]},
-    )
+  msg1 = requests.post(
+      f"{base_url}/sendMessage",
+      data={"chat_id": chat_id, "text": post_data["main_tweet"]},
+  )
+  print("Main tweet response:", msg1.text)
+
+  msg2 = requests.post(
+      f"{base_url}/sendMessage",
+      data={"chat_id": chat_id, "text": post_data["source_reply"]},
+  )
+  print("Source reply response:", msg2.text)
 
 
 if __name__ == "__main__":
-    news = fetch_latest_news()
-    draft = generate_post(news)
-    img_url = extract_og_image(draft["chosen_url"])
-    send_to_telegram(draft, img_url)
+  news = fetch_latest_news()
+  print(f"Fetched {len(news)} articles.")
+  if not news:
+    raise ValueError("No articles fetched from RSS feeds.")
+  draft = generate_post(news)
+  img_url = extract_og_image(draft["chosen_url"])
+  send_to_telegram(draft, img_url)
