@@ -7,27 +7,35 @@ from google import genai
 from google.genai import types
 import requests
 
-# BROAD HIGH-CREDIBILITY SOURCES (Official Labs, Top Tech Outlets, AI Bloggers & Community)
+# 1. BROAD HIGH-CREDIBILITY RSS SOURCES
 RSS_FEEDS = [
     # Official AI Labs & Tech Giants
-    "https://openai.com" + "/news/rss.xml",
-    "https://blog.google" + "/technology/ai/rss/",
-    "https://huggingface.co" + "/blog/feed.xml",
-    "https://microsoft.com" + "/ai/feed/",
-    "https://nvidia.com" + "/blog/category/deep-learning/feed/",
+    "https://" + "https://openai.com",
+    "https://" + "blog.google/technology/ai/rss/",
+    "https://" + "huggingface.co/blog/feed.xml",
+    "https://" + "https://microsoft.com",
+    "https://" + "https://nvidia.com",
     # Top Tech & AI Journalism
-    "https://techcrunch.com" + "/category/artificial-intelligence/feed/",
-    "https://theverge.com" + "/rss/ai-artificial-intelligence/index.xml",
-    "https://technologyreview.com" + "/topic/artificial-intelligence/feed",
-    "https://venturebeat.com" + "/category/ai/feed/",
-    "https://arstechnica.com" + "/ai/feed/",
+    "https://" + "https://techcrunch.com",
+    "https://" + "https://theverge.com",
+    "https://"
+    + "https://technologyreview.com",
+    "https://" + "https://venturebeat.com",
+    "https://" + "https://arstechnica.com",
     # Popular Independent AI Bloggers & Developer Community
-    "https://simonwillison.net" + "/atom/everything/",
-    "https://hnrss.org" + "/newest?q=AI+OR+LLM&points=100",
+    "https://" + "simonwillison.net/atom/everything/",
+    "https://" + "hnrss.org/newest?q=AI+OR+LLM&points=100",
+]
+
+# 2. PUBLIC TELEGRAM AI CHANNELS
+TELEGRAM_CHANNELS = [
+    "testingcatalog",
+    "bestaitoolsai",
 ]
 
 POSTED_FILE = "posted.txt"
 OPTIONS_FILE = "options.json"
+
 
 def load_posted_urls():
   if not os.path.exists(POSTED_FILE):
@@ -35,9 +43,11 @@ def load_posted_urls():
   with open(POSTED_FILE, "r", encoding="utf-8") as f:
     return set(line.strip() for line in f if line.strip())
 
+
 def save_posted_url(url):
   with open(POSTED_FILE, "a", encoding="utf-8") as f:
     f.write(url.strip() + "\n")
+
 
 def fetch_latest_news(posted_urls):
   articles = []
@@ -56,6 +66,40 @@ def fetch_latest_news(posted_urls):
     except Exception as e:
       print(f"Skipped feed {url}: {e}")
   return articles
+
+
+def fetch_telegram_channels(posted_urls):
+  tg_articles = []
+  headers = {"User-Agent": "Mozilla/5.0"}
+  for channel in TELEGRAM_CHANNELS:
+    try:
+      url = "https://" + f"t.me/s/{channel}"
+      res = requests.get(url, headers=headers, timeout=10)
+      soup = BeautifulSoup(res.text, "html.parser")
+      messages = soup.find_all("div", class_="tgme_widget_message_wrap")
+
+      for msg in messages[-5:]:
+        link_tag = msg.find("a", class_="tgme_widget_message_date")
+        text_tag = msg.find("div", class_="tgme_widget_message_text")
+        if not link_tag or not text_tag:
+          continue
+
+        post_url = link_tag.get("href", "").strip()
+        post_text = text_tag.get_text(" ", strip=True)
+
+        if "telega.io" in post_text.lower() or post_url in posted_urls:
+          continue
+
+        tg_articles.append({
+            "source": f"Telegram @{channel}",
+            "title": post_text[:100],
+            "link": post_url,
+            "summary": post_text[:450],
+        })
+    except Exception as e:
+      print(f"Skipped Telegram channel {channel}: {e}")
+  return tg_articles
+
 
 def extract_og_image_bytes(article_url):
   try:
@@ -76,15 +120,16 @@ def extract_og_image_bytes(article_url):
     print("Image fetch skipped:", e)
   return None
 
+
 def generate_top_posts(articles):
   client = genai.Client(api_key=os.environ["GEMINI_API_KEY"].strip())
 
   prompt = f"""
-    You are a sharp, human AI curator for X (Twitter). Review these recent stories gathered from official AI labs, tech journalists, independent AI bloggers, and developer communities:
-    {json.dumps(articles[:25])}
+    You are a sharp, human AI curator for X (Twitter). Review these recent stories gathered from official AI labs, tech journalists, independent AI bloggers, developer communities, and AI Telegram channels:
+    {json.dumps(articles[:30])}
 
     TASK:
-    1. Filter strictly for high-credibility, verifiable announcements, new tools, research breakthroughs, or real trends (drop unverified rumors or fluff).
+    1. Filter strictly for high-credibility, verifiable announcements, new tools, research breakthroughs, or real trends. Note: Telegram channels like @testingcatalog sometimes share early leaks or rumors; only select a Telegram channel story if it is confirmed or corroborated by official announcements or credible reporting, and drop unverified rumors or ads.
     2. Pick the TOP 3 distinct stories from different angles/sources.
     3. For EACH of the 3 stories, write:
        - `main_tweet`: Clear, engaging, and easy to understand without heavy jargon, written like a real human sharing a cool discovery. Must be STRICTLY under 270 characters. Do NOT include any links in `main_tweet`. NEVER use em-dashes (—), en-dashes (–), or double hyphens (--). Use normal commas or periods.
@@ -112,10 +157,16 @@ def generate_top_posts(articles):
       data = json.loads(response.text)["options"]
       for item in data:
         item["main_tweet"] = (
-            item["main_tweet"].replace("—", ", ").replace("–", ", ")
+            item["main_tweet"]
+            .replace("—", ", ")
+            .replace("–", ", ")
+            .replace("--", ", ")
         )
         item["source_reply"] = (
-            item["source_reply"].replace("—", ", ").replace("–", ", ")
+            item["source_reply"]
+            .replace("—", ", ")
+            .replace("–", ", ")
+            .replace("--", ", ")
         )
       return data
     except Exception as e:
@@ -125,10 +176,11 @@ def generate_top_posts(articles):
       else:
         raise
 
+
 def send_option_to_telegram(options, index=0):
   token = os.environ["TELEGRAM_BOT_TOKEN"].strip()
   chat_id = os.environ["TELEGRAM_CHAT_ID"].strip()
-  tg_host = "api.telegram.org"
+  tg_host = "api." + "telegram.org"
   base_url = f"https://{tg_host}/bot{token}"
 
   post_data = options[index]
@@ -168,6 +220,7 @@ def send_option_to_telegram(options, index=0):
 
   save_posted_url(post_data["chosen_url"])
 
+
 if __name__ == "__main__":
   mode = os.environ.get("RUN_MODE", "daily")
 
@@ -181,7 +234,7 @@ if __name__ == "__main__":
       json.dump(saved, f, indent=2)
   else:
     posted = load_posted_urls()
-    news = fetch_latest_news(posted)
+    news = fetch_latest_news(posted) + fetch_telegram_channels(posted)
     if not news:
       raise ValueError("No new unposted articles found.")
     options = generate_top_posts(news)
