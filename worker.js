@@ -94,5 +94,27 @@ export default {
     }
 
     return new Response("OK", { status: 200 });
+  },
+
+  // 3. EXACT-SECOND DAILY TRIGGER (Runs at 6:30 PM IST / 13:00 UTC)
+  async scheduled(event, env, ctx) {
+    const ghHost = "api." + "github.com";
+    ctx.waitUntil(
+      fetch(
+        `https://${ghHost}/repos/${env.GITHUB_OWNER.trim()}/${env.GITHUB_REPO.trim()}/actions/workflows/daily_post.yml/dispatches`,
+        {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${env.GITHUB_TOKEN.trim()}`,
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "Telegram-Bridge-Worker"
+          },
+          body: JSON.stringify({
+            ref: "main",
+            inputs: { mode: "daily" }
+          })
+        }
+      )
+    );
   }
 };
