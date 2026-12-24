@@ -1,9 +1,6 @@
 name: Daily AI News X Agent
 
 on:
-  schedule:
-    # Runs at 13:00 UTC = 6:30 PM IST every day
-    - cron: '0 13 * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -48,3 +45,4 @@ jobs:
           git add posted.txt options.json
           git commit -m "Update posted history and options" || exit 0
           git push
+          
