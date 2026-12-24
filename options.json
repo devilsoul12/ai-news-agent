@@ -1,19 +1,19 @@
 {
   "options": [
     {
-      "main_tweet": "Anthropic internal AI models are now writing nearly 100 percent of the code used at the company, according to recent reports. Employees note that AI agents essentially run the show while humans try to keep up with the pace.",
-      "source_reply": "Read the full report from TechCrunch here: https://techcrunch.com/2026/12/23/inside-anthropic-ai-agents-run-the-show-and-humans-try-to-catch-up/",
-      "chosen_url": "https://techcrunch.com/2026/12/23/inside-anthropic-ai-agents-run-the-show-and-humans-try-to-catch-up/"
-    },
-    {
-      "main_tweet": "NVIDIA just dropped Nemotron 3.5 Super VL, a massive 120 billion parameter open model built to deliver rapid task completion and high accuracy for specialized always on AI agents.",
-      "source_reply": "Check out the NVIDIA blog announcement here: https://blogs.nvidia.com/blog/nemotron-3-5-super-vl/",
+      "main_tweet": "NVIDIA is stepping into the frontier AI model space with the release of Nemotron 3.5 Super VL, a massive 120-billion parameter open model built to supercharge always on autonomous agents.",
+      "source_reply": "Read more about NVIDIA's latest open models and strategy: https://blogs.nvidia.com/blog/nemotron-3-5-super-vl/",
       "chosen_url": "https://blogs.nvidia.com/blog/nemotron-3-5-super-vl/"
     },
     {
-      "main_tweet": "OpenAI announced ChatGPT for Financial Services powered by GPT 6.3 Astra, bringing stronger reasoning, advanced company screening, and expanded financial data tools to the platform.",
-      "source_reply": "Read more on the OpenAI news page: https://openai.com/index/chatgpt-financial-services-updates",
+      "main_tweet": "OpenAI just dropped a preview of ChatGPT for Financial Services powered by GPT-6.3 Astra, featuring advanced financial reasoning, built in company screening tools, and expanded live data sources.",
+      "source_reply": "Check out the full update here: https://openai.com/index/chatgpt-financial-services-updates",
       "chosen_url": "https://openai.com/index/chatgpt-financial-services-updates"
+    },
+    {
+      "main_tweet": "Popular task manager Things now integrates with ChatGPT and Claude, letting users seamlessly create to dos, organize projects, and manage their daily schedules through their favorite AI assistant.",
+      "source_reply": "Learn more about the new integration: https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/",
+      "chosen_url": "https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/"
     }
   ],
   "current_index": 1
