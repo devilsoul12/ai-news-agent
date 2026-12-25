@@ -1,19 +1,19 @@
 {
   "options": [
     {
-      "main_tweet": "NVIDIA is stepping into the frontier AI model space with the release of Nemotron 3.5 Super VL, a massive 120-billion parameter open model built to supercharge always on autonomous agents.",
-      "source_reply": "Read more about NVIDIA's latest open models and strategy: https://blogs.nvidia.com/blog/nemotron-3-5-super-vl/",
-      "chosen_url": "https://blogs.nvidia.com/blog/nemotron-3-5-super-vl/"
-    },
-    {
-      "main_tweet": "OpenAI just dropped a preview of ChatGPT for Financial Services powered by GPT-6.3 Astra, featuring advanced financial reasoning, built in company screening tools, and expanded live data sources.",
-      "source_reply": "Check out the full update here: https://openai.com/index/chatgpt-financial-services-updates",
-      "chosen_url": "https://openai.com/index/chatgpt-financial-services-updates"
-    },
-    {
-      "main_tweet": "Popular task manager Things now integrates with ChatGPT and Claude, letting users seamlessly create to dos, organize projects, and manage their daily schedules through their favorite AI assistant.",
-      "source_reply": "Learn more about the new integration: https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/",
+      "main_tweet": "Popular task manager Things now integrates directly with ChatGPT and Claude. You can ask your favorite AI assistant to organize projects, create to-dos, and manage your daily schedule through simple conversation.",
+      "source_reply": "Read more about the update here: https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/",
       "chosen_url": "https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/"
+    },
+    {
+      "main_tweet": "OpenAI released new research examining unexpected creative and social behaviors in teams of AI agents. As multi-agent setups become common, understanding how models interact with each other is turning out to be essential for alignment.",
+      "source_reply": "Check out the full study and findings from OpenAI: https://openai.com/index/surprising-agent-behavior-in-eim1",
+      "chosen_url": "https://openai.com/index/surprising-agent-behavior-in-eim1"
+    },
+    {
+      "main_tweet": "Running AI locally on phones and laptops just got a huge speed boost. A new technical breakdown shows how DFlash2 drafters can accelerate Liquid AI's LFM3 models up to 4.5x on personal devices without dropping performance quality.",
+      "source_reply": "Full benchmark details and code on Hugging Face: https://huggingface.co/blog/LiquidAI/lfm3-dflash2",
+      "chosen_url": "https://huggingface.co/blog/LiquidAI/lfm3-dflash2"
     }
   ],
   "current_index": 1
