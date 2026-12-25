@@ -9,44 +9,77 @@ export default {
     const ghHost = "api." + "github.com";
     const geminiHost = "generativelanguage." + "googleapis.com";
 
+    // Helper function to trigger GitHub Actions cleanly and report any error
+    async function triggerGitHub(mode, chatId) {
+      const owner = (env.GITHUB_OWNER || "devilsoul12").trim();
+      const repo = (env.GITHUB_REPO || "ai-news-agent").trim();
+      const url = `https://${ghHost}/repos/${owner}/${repo}/actions/workflows/daily_post.yml/dispatches`;
+
+      const ghRes = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${env.GITHUB_TOKEN.trim()}`,
+          "Accept": "application/vnd.github+json",
+          "User-Agent": "Telegram-Bridge-Worker"
+        },
+        body: JSON.stringify({
+          ref: "main",
+          inputs: { mode: mode }
+        })
+      });
+
+      if (!ghRes.ok && chatId) {
+        const errBody = await ghRes.text();
+        await fetch(`https://${tgHost}/bot${env.TELEGRAM_BOT_TOKEN.trim()}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: `GitHub Trigger Failed (${ghRes.status}): ${errBody.slice(0, 200)}`
+          })
+        });
+      }
+      return ghRes.ok;
+    }
+
     // 1. HANDLE INLINE BUTTON: "🔄 Try Another Post"
     if (update.callback_query && update.callback_query.data.startsWith("next_")) {
       const callbackId = update.callback_query.id;
+      const chatId = update.callback_query.message?.chat?.id;
 
       await fetch(`https://${tgHost}/bot${env.TELEGRAM_BOT_TOKEN.trim()}/answerCallbackQuery`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           callback_query_id: callbackId,
-          text: "⏳ Sending Option #2/3... Arriving in ~15 seconds!"
+          text: "Sending Option #2/3... Arriving in ~15 seconds!"
         })
       });
 
-      await fetch(
-        `https://${ghHost}/repos/${env.GITHUB_OWNER.trim()}/${env.GITHUB_REPO.trim()}/actions/workflows/daily_post.yml/dispatches`,
-        {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${env.GITHUB_TOKEN.trim()}`,
-            "Accept": "application/vnd.github+json",
-            "User-Agent": "Telegram-Bridge-Worker"
-          },
-          body: JSON.stringify({
-            ref: "main",
-            inputs: { mode: "next" }
-          })
-        }
-      );
-
+      await triggerGitHub("next", chatId);
       return new Response("OK", { status: 200 });
     }
 
-    // 2. HANDLE TEXT MESSAGES: Human Replies & Weekly Analytics
+    // 2. HANDLE TEXT MESSAGES: /testcron, Human Replies & Weekly Analytics
     if (update.message && update.message.text) {
       const chatId = update.message.chat.id;
       const userText = update.message.text.trim();
 
       if (userText.startsWith("/start")) {
+        return new Response("OK", { status: 200 });
+      }
+
+      // Instant manual test for the 6:30 PM daily alarm
+      if (userText.toLowerCase() === "/testcron") {
+        await fetch(`https://${tgHost}/bot${env.TELEGRAM_BOT_TOKEN.trim()}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: "Testing 6:30 PM trigger... Post will arrive in ~20 seconds."
+          })
+        });
+        await triggerGitHub("daily", chatId);
         return new Response("OK", { status: 200 });
       }
 
@@ -99,9 +132,12 @@ export default {
   // 3. EXACT-SECOND DAILY TRIGGER (Runs at 6:30 PM IST / 13:00 UTC)
   async scheduled(event, env, ctx) {
     const ghHost = "api." + "github.com";
+    const owner = (env.GITHUB_OWNER || "devilsoul12").trim();
+    const repo = (env.GITHUB_REPO || "ai-news-agent").trim();
+
     ctx.waitUntil(
       fetch(
-        `https://${ghHost}/repos/${env.GITHUB_OWNER.trim()}/${env.GITHUB_REPO.trim()}/actions/workflows/daily_post.yml/dispatches`,
+        `https://${ghHost}/repos/${owner}/${repo}/actions/workflows/daily_post.yml/dispatches`,
         {
           method: "POST",
           headers: {
