@@ -1,20 +1,20 @@
 {
   "options": [
     {
-      "main_tweet": "Popular task manager Things now integrates directly with ChatGPT and Claude. You can ask your favorite AI assistant to organize projects, create to-dos, and manage your daily schedule through simple conversation.",
-      "source_reply": "Read more about the update here: https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/",
-      "chosen_url": "https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/"
+      "main_tweet": "NVIDIA is officially pivoting to become a frontier AI model company, according to Jensen Huang at CES. They are also pairing their Nemotron models with LangChain to push the boundaries of open-source agent accuracy.",
+      "source_reply": "Catch the full breakdown on the NVIDIA blog: https://blogs.nvidia.com/blog/2026-ces-special-presentation/",
+      "chosen_url": "https://blogs.nvidia.com/blog/2026-ces-special-presentation/"
     },
     {
-      "main_tweet": "OpenAI released new research examining unexpected creative and social behaviors in teams of AI agents. As multi-agent setups become common, understanding how models interact with each other is turning out to be essential for alignment.",
-      "source_reply": "Check out the full study and findings from OpenAI: https://openai.com/index/surprising-agent-behavior-in-eim1",
-      "chosen_url": "https://openai.com/index/surprising-agent-behavior-in-eim1"
+      "main_tweet": "Anthropic's latest Claude 5.6 model is getting high praise for raw intelligence, but users note it can be way too paranoid about rules and guardrails, sometimes slowing down productivity.",
+      "source_reply": "Read Simon Willison's full breakdown here: https://simonwillison.net/2026/Dec/26/sholto-douglas/",
+      "chosen_url": "https://simonwillison.net/2026/Dec/26/sholto-douglas/"
     },
     {
-      "main_tweet": "Running AI locally on phones and laptops just got a huge speed boost. A new technical breakdown shows how DFlash2 drafters can accelerate Liquid AI's LFM3 models up to 4.5x on personal devices without dropping performance quality.",
-      "source_reply": "Full benchmark details and code on Hugging Face: https://huggingface.co/blog/LiquidAI/lfm3-dflash2",
-      "chosen_url": "https://huggingface.co/blog/LiquidAI/lfm3-dflash2"
+      "main_tweet": "OpenAI just dropped ChatGPT for Financial Services featuring GPT 6.3 Astra, adding stronger financial reasoning, company screening tools, and expanded live data search capabilities.",
+      "source_reply": "Explore the official announcement from OpenAI: https://openai.com/index/chatgpt-financial-services-updates",
+      "chosen_url": "https://openai.com/index/chatgpt-financial-services-updates"
     }
   ],
-  "current_index": 2
+  "current_index": 1
 }
