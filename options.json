@@ -1,19 +1,19 @@
 {
   "options": [
     {
-      "main_tweet": "NVIDIA is officially pivoting to become a frontier AI model company, according to Jensen Huang at CES. They are also pairing their Nemotron models with LangChain to push the boundaries of open-source agent accuracy.",
-      "source_reply": "Catch the full breakdown on the NVIDIA blog: https://blogs.nvidia.com/blog/2026-ces-special-presentation/",
-      "chosen_url": "https://blogs.nvidia.com/blog/2026-ces-special-presentation/"
+      "main_tweet": "OpenAI just previewed new animation tools that let artists create and refine fully editable worlds using AI. It is a huge step forward for digital creators looking to speed up their workflow without losing creative control.",
+      "source_reply": "Read more about how artists can use this here: https://openai.com/index/animating-worlds",
+      "chosen_url": "https://openai.com/index/animating-worlds"
     },
     {
-      "main_tweet": "Anthropic's latest Claude 5.6 model is getting high praise for raw intelligence, but users note it can be way too paranoid about rules and guardrails, sometimes slowing down productivity.",
-      "source_reply": "Read Simon Willison's full breakdown here: https://simonwillison.net/2026/Dec/26/sholto-douglas/",
-      "chosen_url": "https://simonwillison.net/2026/Dec/26/sholto-douglas/"
+      "main_tweet": "NVIDIA Nemotron 3 Ultra is now hitting benchmark leading performance at a lower cost than top closed models. LangChain tuned its Deep Agents harness for it, achieving highest accuracy among open source options.",
+      "source_reply": "Check out the details on the NVIDIA blog: https://blogs.nvidia.com/blog/nemotron-langchain-agents-open-stack/",
+      "chosen_url": "https://blogs.nvidia.com/blog/nemotron-langchain-agents-open-stack/"
     },
     {
-      "main_tweet": "OpenAI just dropped ChatGPT for Financial Services featuring GPT 6.3 Astra, adding stronger financial reasoning, company screening tools, and expanded live data search capabilities.",
-      "source_reply": "Explore the official announcement from OpenAI: https://openai.com/index/chatgpt-financial-services-updates",
-      "chosen_url": "https://openai.com/index/chatgpt-financial-services-updates"
+      "main_tweet": "Japan has chosen gyurareru as its word of the year for 2026, a term that describes losing your job to artificial intelligence. It highlights the very real economic anxiety workers are facing right now.",
+      "source_reply": "Read the full report from Nippon: https://www.nippon.com/en/articles/-/58275",
+      "chosen_url": "https://www.nippon.com/en/articles/-/58275"
     }
   ],
   "current_index": 1
