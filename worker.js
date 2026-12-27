@@ -6,41 +6,7 @@ export default {
 
     const update = await request.json();
     const tgHost = "api." + "telegram.org";
-    const ghHost = "api." + "github.com";
     const geminiHost = "generativelanguage." + "googleapis.com";
-
-    // Helper function to trigger GitHub Actions cleanly and report any error
-    async function triggerGitHub(mode, chatId) {
-      const owner = (env.GITHUB_OWNER || "devilsoul12").trim();
-      const repo = (env.GITHUB_REPO || "ai-news-agent").trim();
-      const url = `https://${ghHost}/repos/${owner}/${repo}/actions/workflows/daily_post.yml/dispatches`;
-
-      const ghRes = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${env.GITHUB_TOKEN.trim()}`,
-          "Accept": "application/vnd.github+json",
-          "User-Agent": "Telegram-Bridge-Worker"
-        },
-        body: JSON.stringify({
-          ref: "main",
-          inputs: { mode: mode }
-        })
-      });
-
-      if (!ghRes.ok && chatId) {
-        const errBody = await ghRes.text();
-        await fetch(`https://${tgHost}/bot${env.TELEGRAM_BOT_TOKEN.trim()}/sendMessage`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            chat_id: chatId,
-            text: `GitHub Trigger Failed (${ghRes.status}): ${errBody.slice(0, 200)}`
-          })
-        });
-      }
-      return ghRes.ok;
-    }
 
     // 1. HANDLE INLINE BUTTON: "🔄 Try Another Post"
     if (update.callback_query && update.callback_query.data.startsWith("next_")) {
@@ -52,11 +18,11 @@ export default {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           callback_query_id: callbackId,
-          text: "Sending Option #2/3... Arriving in ~15 seconds!"
+          text: "Fetching next option... Arrives in ~60 seconds!"
         })
       });
 
-      await triggerGitHub("next", chatId);
+      await triggerGitHubWithRetry(env, "next", chatId);
       return new Response("OK", { status: 200 });
     }
 
@@ -69,17 +35,16 @@ export default {
         return new Response("OK", { status: 200 });
       }
 
-      // Instant manual test for the 6:30 PM daily alarm
       if (userText.toLowerCase() === "/testcron") {
         await fetch(`https://${tgHost}/bot${env.TELEGRAM_BOT_TOKEN.trim()}/sendMessage`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             chat_id: chatId,
-            text: "Testing 6:30 PM trigger... Post will arrive in ~20 seconds."
+            text: "Triggering daily post... Arrives in ~60 seconds."
           })
         });
-        await triggerGitHub("daily", chatId);
+        await triggerGitHubWithRetry(env, "daily", chatId);
         return new Response("OK", { status: 200 });
       }
 
@@ -129,28 +94,64 @@ export default {
     return new Response("OK", { status: 200 });
   },
 
-  // 3. EXACT-SECOND DAILY TRIGGER (Runs at 6:30 PM IST / 13:00 UTC)
+  // 3. HARDENED DAILY TRIGGER (Runs at 6:30 PM IST / 13:00 UTC with 3x Retry)
   async scheduled(event, env, ctx) {
-    const ghHost = "api." + "github.com";
-    const owner = (env.GITHUB_OWNER || "devilsoul12").trim();
-    const repo = (env.GITHUB_REPO || "ai-news-agent").trim();
-
-    ctx.waitUntil(
-      fetch(
-        `https://${ghHost}/repos/${owner}/${repo}/actions/workflows/daily_post.yml/dispatches`,
-        {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${env.GITHUB_TOKEN.trim()}`,
-            "Accept": "application/vnd.github+json",
-            "User-Agent": "Telegram-Bridge-Worker"
-          },
-          body: JSON.stringify({
-            ref: "main",
-            inputs: { mode: "daily" }
-          })
-        }
-      )
-    );
+    ctx.waitUntil(triggerGitHubWithRetry(env, "daily", env.TELEGRAM_CHAT_ID));
   }
 };
+
+// Shared 3x-Retry GitHub Dispatcher with Automatic Telegram Alert on Failure
+async function triggerGitHubWithRetry(env, mode, alertChatId) {
+  const ghHost = "api." + "github.com";
+  const tgHost = "api." + "telegram.org";
+  const owner = (env.GITHUB_OWNER || "devilsoul12").trim();
+  const repo = (env.GITHUB_REPO || "ai-news-agent").trim();
+  const url = `https://${ghHost}/repos/${owner}/${repo}/actions/workflows/daily_post.yml/dispatches`;
+
+  let lastStatus = 0;
+  let lastError = "";
+
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const ghRes = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${env.GITHUB_TOKEN.trim()}`,
+          "Accept": "application/vnd.github+json",
+          "User-Agent": "Telegram-Bridge-Worker"
+        },
+        body: JSON.stringify({
+          ref: "main",
+          inputs: { mode: mode }
+        })
+      });
+
+      if (ghRes.ok) {
+        return true; // Success (HTTP 204)
+      }
+
+      lastStatus = ghRes.status;
+      lastError = await ghRes.text();
+    } catch (err) {
+      lastError = err.message;
+    }
+
+    // Wait 5 seconds before retrying if GitHub API blipped at :00
+    if (attempt < 3) {
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+    }
+  }
+
+  // Only messages you if all 3 attempts failed
+  if (alertChatId) {
+    await fetch(`https://${tgHost}/bot${env.TELEGRAM_BOT_TOKEN.trim()}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: String(alertChatId).trim(),
+        text: `Daily Post Trigger Failed after 3 retries (${lastStatus}): ${lastError.slice(0, 200)}`
+      })
+    });
+  }
+  return false;
+}
