@@ -1,19 +1,19 @@
 {
   "options": [
     {
-      "main_tweet": "OpenAI just previewed new animation tools that let artists create and refine fully editable worlds using AI. It is a huge step forward for digital creators looking to speed up their workflow without losing creative control.",
-      "source_reply": "Read more about how artists can use this here: https://openai.com/index/animating-worlds",
-      "chosen_url": "https://openai.com/index/animating-worlds"
+      "main_tweet": "Google AI Studio is rolling out direct app deployment from external coding agents like Claude Code and Codex. You will soon be able to deploy your agent built apps instantly for free.",
+      "source_reply": "Read more about this upcoming feature here: https://t.me/testingcatalog/10600",
+      "chosen_url": "https://t.me/testingcatalog/10600"
     },
     {
-      "main_tweet": "NVIDIA Nemotron 3 Ultra is now hitting benchmark leading performance at a lower cost than top closed models. LangChain tuned its Deep Agents harness for it, achieving highest accuracy among open source options.",
-      "source_reply": "Check out the details on the NVIDIA blog: https://blogs.nvidia.com/blog/nemotron-langchain-agents-open-stack/",
+      "main_tweet": "NVIDIA Nemotron 3 Ultra is achieving top benchmark performance at a lower cost than closed models when paired with LangChain Deep Agents, beating out many competitors in open source AI.",
+      "source_reply": "Check out the official benchmark details here: https://blogs.nvidia.com/blog/nemotron-langchain-agents-open-stack/",
       "chosen_url": "https://blogs.nvidia.com/blog/nemotron-langchain-agents-open-stack/"
     },
     {
-      "main_tweet": "Japan has chosen gyurareru as its word of the year for 2026, a term that describes losing your job to artificial intelligence. It highlights the very real economic anxiety workers are facing right now.",
-      "source_reply": "Read the full report from Nippon: https://www.nippon.com/en/articles/-/58275",
-      "chosen_url": "https://www.nippon.com/en/articles/-/58275"
+      "main_tweet": "ChatGPT is testing a built in Spotify music player directly inside chat conversations. You can soon stream full songs, control playback, and manage your liked tracks without leaving the chat.",
+      "source_reply": "Get the full breakdown on the integration here: https://t.me/testingcatalog/10604",
+      "chosen_url": "https://t.me/testingcatalog/10604"
     }
   ],
   "current_index": 1
