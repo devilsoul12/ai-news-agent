@@ -6,3 +6,4 @@ https://openai.com/index/surprising-agent-behavior-in-eim1
 https://blogs.nvidia.com/blog/2026-ces-special-presentation/
 https://openai.com/index/animating-worlds
 https://t.me/testingcatalog/10600
+https://blogs.nvidia.com/blog/nemotron-langchain-agents-open-stack/
