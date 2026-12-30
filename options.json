@@ -1,20 +1,20 @@
 {
   "options": [
     {
-      "main_tweet": "Google AI Studio is rolling out direct app deployment from external coding agents like Claude Code and Codex. You will soon be able to deploy your agent built apps instantly for free.",
-      "source_reply": "Read more about this upcoming feature here: https://t.me/testingcatalog/10600",
-      "chosen_url": "https://t.me/testingcatalog/10600"
+      "main_tweet": "OpenAI just dropped Skydive, a new computer use interface that lets you control desktop apps entirely by voice or text. It completes complex workflows over ten times faster than previous tools, making local automation feel like science fiction.",
+      "source_reply": "Check out the details here: https://t.me/bestaitoolsai/885",
+      "chosen_url": "https://t.me/bestaitoolsai/885"
     },
     {
-      "main_tweet": "NVIDIA Nemotron 3 Ultra is achieving top benchmark performance at a lower cost than closed models when paired with LangChain Deep Agents, beating out many competitors in open source AI.",
-      "source_reply": "Check out the official benchmark details here: https://blogs.nvidia.com/blog/nemotron-langchain-agents-open-stack/",
-      "chosen_url": "https://blogs.nvidia.com/blog/nemotron-langchain-agents-open-stack/"
+      "main_tweet": "Alibaba released Qwen Image 3.5 for image generation and editing. It scores an impressive 1481 on the Arena editing board, keeps unedited pixels consistent through over 100 rounds of edits, and handles native transparent RGBA output.",
+      "source_reply": "Read the breakdown here: https://t.me/testingcatalog/10628",
+      "chosen_url": "https://t.me/testingcatalog/10628"
     },
     {
-      "main_tweet": "ChatGPT is testing a built in Spotify music player directly inside chat conversations. You can soon stream full songs, control playback, and manage your liked tracks without leaving the chat.",
-      "source_reply": "Get the full breakdown on the integration here: https://t.me/testingcatalog/10604",
-      "chosen_url": "https://t.me/testingcatalog/10604"
+      "main_tweet": "XPeng CEO He Xiaopeng predicts that humanoid robotics could become significantly more profitable than automotive manufacturing within three to four years, signaling a major shift toward commercial humanoid deployments.",
+      "source_reply": "Read more on TechCrunch: https://techcrunch.com/2026/12/29/xpeng-ceo-says-humanoid-robots-could-become-more-profitable-than-its-cars/",
+      "chosen_url": "https://techcrunch.com/2026/12/29/xpeng-ceo-says-humanoid-robots-could-become-more-profitable-than-its-cars/"
     }
   ],
-  "current_index": 2
+  "current_index": 1
 }
