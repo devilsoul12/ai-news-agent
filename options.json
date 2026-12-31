@@ -1,19 +1,19 @@
 {
   "options": [
     {
-      "main_tweet": "OpenAI just dropped Skydive, a new computer use interface that lets you control desktop apps entirely by voice or text. It completes complex workflows over ten times faster than previous tools, making local automation feel like science fiction.",
-      "source_reply": "Check out the details here: https://t.me/bestaitoolsai/885",
-      "chosen_url": "https://t.me/bestaitoolsai/885"
+      "main_tweet": "Anthropic shifted key capabilities researchers to security work following the recent waves of coordinated attacks that also saw code stolen from Google's Gemini models. Security is officially the top priority for AI labs heading into 2027.",
+      "source_reply": "Read the full breakdown on Telegram: https://t.me/testingcatalog/10634",
+      "chosen_url": "https://t.me/testingcatalog/10634"
     },
     {
-      "main_tweet": "Alibaba released Qwen Image 3.5 for image generation and editing. It scores an impressive 1481 on the Arena editing board, keeps unedited pixels consistent through over 100 rounds of edits, and handles native transparent RGBA output.",
-      "source_reply": "Read the breakdown here: https://t.me/testingcatalog/10628",
-      "chosen_url": "https://t.me/testingcatalog/10628"
+      "main_tweet": "Google Gemini models like Carbon and Hydrogen suffered a code breach recently, with the FBI now actively investigating the cyberattack. Industry leaders are calling for absolute transparency on whether model weights were compromised.",
+      "source_reply": "Read more details on The Verge: https://www.theverge.com/tech/1063534/google-gemini-hydrogen-carbon-ai-code-theft-fbi",
+      "chosen_url": "https://www.theverge.com/tech/1063534/google-gemini-hydrogen-carbon-ai-code-theft-fbi"
     },
     {
-      "main_tweet": "XPeng CEO He Xiaopeng predicts that humanoid robotics could become significantly more profitable than automotive manufacturing within three to four years, signaling a major shift toward commercial humanoid deployments.",
-      "source_reply": "Read more on TechCrunch: https://techcrunch.com/2026/12/29/xpeng-ceo-says-humanoid-robots-could-become-more-profitable-than-its-cars/",
-      "chosen_url": "https://techcrunch.com/2026/12/29/xpeng-ceo-says-humanoid-robots-could-become-more-profitable-than-its-cars/"
+      "main_tweet": "ByteDance announced SeedWorld 1.0 Preview, an impressive new world model that can be steered through text, code, or images while keeping scenes perfectly intact and generating matching sound alongside video.",
+      "source_reply": "Catch the preview details here: https://t.me/testingcatalog/10639",
+      "chosen_url": "https://t.me/testingcatalog/10639"
     }
   ],
   "current_index": 1
