@@ -1,19 +1,19 @@
 {
   "options": [
     {
-      "main_tweet": "OpenAI just dropped ChatGPT for Financial Services powered by GPT 6.3 Astra. It brings much stronger financial reasoning, advanced company screening tools, and expanded live data access for professionals.",
-      "source_reply": "Read the details here: https://openai.com/index/chatgpt-financial-services-updates",
-      "chosen_url": "https://openai.com/index/chatgpt-financial-services-updates"
+      "main_tweet": "SpaceXSI just launched Grok 5 in beta, hitting a score of 60 on the Artificial Analysis Intelligence Index. Early testers are already building fully playable games and real time 3D web scenes using custom WebGPU engines completely through code.",
+      "source_reply": "Check out the details on Telegram: https://t.me/testingcatalog/10655",
+      "chosen_url": "https://t.me/testingcatalog/10655"
     },
     {
-      "main_tweet": "Researchers found that modern AI systems are starting to invent entirely new kinds of mathematics that even human experts find genuinely strange and fascinating.",
-      "source_reply": "Check out the full story on TechCrunch: https://techcrunch.com/2026/12/31/ai-is-coming-up-with-math-that-even-experts-find-strange/",
-      "chosen_url": "https://techcrunch.com/2026/12/31/ai-is-coming-up-with-math-that-even-experts-find-strange/"
+      "main_tweet": "Google dropped Lyria 4, a powerful new music model that lets you generate full tracks from text, voice notes, or hummed melodies. You can edit individual instruments, swap out lyrics, and change genres without starting over.",
+      "source_reply": "Read more about it here: https://t.me/bestaitoolsai/887",
+      "chosen_url": "https://t.me/bestaitoolsai/887"
     },
     {
-      "main_tweet": "Alibaba just released the Qwen Audio 4 speech models featuring full duplex real time voice, alongside Qwen Image 3.5 for advanced image generation and regional editing controls.",
-      "source_reply": "Catch the update on Telegram: https://t.me/testingcatalog/10645",
-      "chosen_url": "https://t.me/testingcatalog/10645"
+      "main_tweet": "Reflecting on 2026 in LLMs, developer Simon Willison notes that imagination class models have made almost everything trivial. Saying 95 percent of your code was written by AI is normal now as agents shift software development entirely.",
+      "source_reply": "Read the full review on his weblog: https://simonwillison.net/2027/Jan/1/2026-in-llms/",
+      "chosen_url": "https://simonwillison.net/2027/Jan/1/2026-in-llms/"
     }
   ],
   "current_index": 1
